@@ -126,31 +126,52 @@ centers.forEach((c, i) => {
         return `${abbr}&nbsp;${value}`;
       }
 
-      // One table row per line. Outlook on the web adds its own spacing to
-      // paragraphs on paste, but leaves table cells alone.
-      function sigRow(text, size, extra) {
-        return `<tr><td style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:#696058;white-space:nowrap;${extra}">${text}</td></tr>`;
+      // Outlook desktop ignores nowrap and squeezes table cells, so each line
+      // uses non-breaking spaces and the table gets fixed widths.
+      function noBreak(html) {
+        return html.replace(/ (?![^<]*>)/g, '&nbsp;');
+      }
+
+      let measureCtx;
+      function textWidth(html, size, weight) {
+        measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+        const div = document.createElement('div');
+        div.innerHTML = html;
+        const text = div.textContent;
+        let widest = 0;
+        for (const family of ["'Readex Pro'", 'Arial']) {
+          measureCtx.font = `${weight} ${size}px ${family}`;
+          widest = Math.max(widest, measureCtx.measureText(text).width);
+        }
+        return widest;
+      }
+
+      function sigRow(text, size, extra, weight) {
+        return `<tr><td style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:#696058;white-space:nowrap;${extra}">${noBreak(text)}</td></tr>`;
       }
 
       function buildSignature(s) {
         const phones = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number)).join(SIG_SEP);
         const address = s.addressParts.filter(Boolean).map(esc).join(', ');
         const email = esc(s.email);
-        const rows = [
-          sigRow(esc(s.name), 20, 'line-height:26px;font-weight:700;color:#427690;padding:0 0 2px 0;'),
-          sigRow(esc(s.title), 13, 'line-height:20px;font-weight:700;'),
-          sigRow(esc(s.org), 12, 'line-height:18px;padding:0 0 8px 0;'),
-          sigRow(address, 12, 'line-height:19px;'),
-          phones ? sigRow(phones, 12, 'line-height:19px;') : '',
-          sigRow(`${sigLink(`mailto:${email}`, email)}${SIG_SEP}${sigLink(s.webHref, s.webText)}`, 12, 'line-height:19px;')
-        ].join('\n');
-        return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+        const lines = [
+          [esc(s.name), 20, 'line-height:26px;font-weight:700;color:#427690;padding:0 0 2px 0;', 700],
+          [esc(s.title), 13, 'line-height:20px;font-weight:700;', 700],
+          [esc(s.org), 12, 'line-height:18px;padding:0 0 8px 0;', 400],
+          [address, 12, 'line-height:19px;', 400],
+          phones ? [phones, 12, 'line-height:19px;', 400] : null,
+          [`${sigLink(`mailto:${email}`, email)}${SIG_SEP}${sigLink(s.webHref, s.webText)}`, 12, 'line-height:19px;', 400]
+        ].filter(Boolean);
+        const textW = Math.ceil(Math.max(...lines.map(l => textWidth(l[0], l[1], l[3]))) * 1.08) + 12;
+        const logoW = s.logoWidth + 17;
+        const rows = lines.map(l => sigRow(l[0], l[1], l[2], l[3])).join('\n');
+        return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${logoW + textW + 16}" style="border-collapse:collapse;width:${logoW + textW + 16}px;">
   <tr>
-    <td style="vertical-align:middle;padding:0 16px 0 0;border-right:1px solid #c6bfb6;">
+    <td width="${logoW}" style="width:${logoW}px;vertical-align:middle;padding:0 16px 0 0;border-right:1px solid #c6bfb6;">
       <img src="${s.logo}" alt="${s.logoAlt}" width="${s.logoWidth}" style="display:block;width:${s.logoWidth}px;height:auto;border:0;">
     </td>
-    <td style="vertical-align:middle;padding:0 0 0 16px;">
-      <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+    <td width="${textW + 16}" style="width:${textW + 16}px;vertical-align:middle;padding:0 0 0 16px;">
+      <table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${textW}" style="border-collapse:collapse;width:${textW}px;">
 ${rows}
       </table>
     </td>
