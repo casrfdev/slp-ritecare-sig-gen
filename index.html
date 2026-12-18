@@ -151,7 +151,10 @@ centers.forEach((c, i) => {
       }
 
       function buildSignature(s) {
-        const phones = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number)).join(SIG_SEP);
+        // Two phone numbers per line, so three numbers take two lines.
+        const phoneItems = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number));
+        const phoneLines = [];
+        for (let i = 0; i < phoneItems.length; i += 2) phoneLines.push(phoneItems.slice(i, i + 2).join(SIG_SEP));
         const address = s.addressParts.filter(Boolean).map(esc).join(', ');
         const email = esc(s.email);
         const lines = [
@@ -159,7 +162,7 @@ centers.forEach((c, i) => {
           [esc(s.title), 13, 'line-height:20px;font-weight:700;', 700],
           [esc(s.org), 12, 'line-height:18px;padding:0 0 8px 0;', 400],
           [address, 12, 'line-height:19px;', 400],
-          phones ? [phones, 12, 'line-height:19px;', 400] : null,
+          ...phoneLines.map(line => [line, 12, 'line-height:19px;', 400]),
           [`${sigLink(`mailto:${email}`, email)}${SIG_SEP}${sigLink(s.webHref, s.webText)}`, 12, 'line-height:19px;', 400]
         ].filter(Boolean);
         const textW = Math.ceil(Math.max(...lines.map(l => textWidth(l[0], l[1], l[3]))) * 1.08) + 12;
