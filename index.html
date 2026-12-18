@@ -8,7 +8,7 @@
       body { font-family: 'Readex Pro', Arial, sans-serif; padding: 2em; }
       .form-field { display: block; margin-bottom: 25px; max-width: 400px; width: 100%; }
       select, input { padding: 6px; width: 100%; }
-      .signature { margin-top: 2em; border: 1px solid #ccc; padding: 1em; background: #f9f9f9; }
+      .signature { overflow-x: auto; margin-top: 2em; border: 1px solid #ccc; padding: 1em; background: #f9f9f9; }
     </style>
   </head>
   <body>
@@ -129,7 +129,7 @@ centers.forEach((c, i) => {
       // One table row per line. Outlook on the web adds its own spacing to
       // paragraphs on paste, but leaves table cells alone.
       function sigRow(text, size, extra) {
-        return `<tr><td style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:#696058;${extra}">${text}</td></tr>`;
+        return `<tr><td style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:#696058;white-space:nowrap;${extra}">${text}</td></tr>`;
       }
 
       function buildSignature(s) {
