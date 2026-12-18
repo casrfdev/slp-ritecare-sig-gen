@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <meta charset="UTF-8">
     <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <base target="_top">
     <style>
@@ -52,28 +53,32 @@
 
     <script>
       const centers = [
-  { name: "RiteCare Childhood Language Center of Bakersfield", address1: "1920 18th St.", address2: "Bakersfield, CA 93301", slug: "bakersfield" },
-  { name: "RiteCare Childhood Language Center of Burlingame", address1: "145 Park Rd.", address2: "Burlingame, CA 94010", slug: "burlingame" },
-  { name: "RiteCare Childhood Language Center of Coachella Valley", address1: "41865 Boardwalk, Suite 219", address2: "Palm Desert, CA 92211", slug: "coachellavalley" },
-  { name: "FRESNO STATE - SCOTTISH RITE SPEECH AND LANGUAGE CLINIC", address1: "1435 L Street", address2: "Fresno, CA 93721", slug: "fresno" },
-  { name: "Long Beach Scottish Rite Childhood Language Program", address1: "1250 Bellflower Blvd.", address2: "Long Beach, CA  90840", slug: "longbeach" },
-  { name: "Los Angeles Scottish Rite Childhood Language Program", address1: "5151 State University Dr", address2: "Los Angeles, CA 90032", slug: "losangeles" },
-  { name: "RiteCare Childhood Language Center of Northern California", address1: "922 Main St.", address2: "Fortuna, CA 5540", slug: "northerncalifornia" },
-  { name: "RiteCare Childhood Language Center of Oakland", address1: "1547 Lakeside Dr.", address2: "Oakland, CA 94612", slug: "oakland" },
-  { name: "RiteCare Childhood Language Center of Orange County", address1: "2001 E. 4th St. #202", address2: "Santa Ana, CA 92705", slug: "orangecounty" },
-  { name: "RiteCare Childhood Language Center of Pasadena", address1: "150 N. Madison Ave.", address2: "Pasadena, CA 91101", slug: "pasadena" },
-  { name: "RiteCare Childhood Language Center of Sacramento", address1: "6151 H Street", address2: "Sacramento, CA 95819", slug: "sacramento" },
-  { name: "RiteCare Childhood Language Center of San Bernardino", address1: "473 E. Carnegie Dr. Ste. 200", address2: "San Bernardino, CA 92408", slug: "sanbernardino" },
-  { name: "RiteCare Childhood Language Center of San Diego", address1: "1561 Camino del Rio South", address2: "San Diego, CA 92108", slug: "sandiego" },
-  { name: "RiteCare Childhood Language Center of San Francisco", address1: "2850 19th Ave.", address2: "San Francisco, CA 94132", slug: "sanfrancisco" },
-  { name: "RiteCare Childhood Language Center of San Jose", address1: "2455 Masonic Dr.", address2: "San Jose, CA 95125", slug: "sanjose" },
-  { name: "RiteCare Childhood Language Center of Santa Barbara", address1: "16 E. Carrillo St", address2: "Santa Barbara, CA 93101", slug: "santabarbara" },
-  { name: "RiteCare Childhood Language Center of Santa Rosa", address1: "755 Baywood Dr Suite 217", address2: "Petaluma, CA 94954", slug: "santarosa" },
-  { name: "RiteCare Childhood Language Center of Stockton", address1: "3301 N. Center St.", address2: "Stockton, CA 95204", slug: "stockton" },
-  { name: "RiteCare Childhood Language Center of Ventura", address1: "5021 Verdugo Way #105", address2: "Camarillo, CA 93012", slug: "ventura" }
-];
+        { name: "RiteCare Childhood Language Center of Bakersfield", address1: "1920 18th St.", address2: "Bakersfield, CA 93301", slug: "bakersfield" },
+        { name: "RiteCare Childhood Language Center of Burlingame", address1: "145 Park Rd.", address2: "Burlingame, CA 94010", slug: "burlingame" },
+        { name: "RiteCare Childhood Language Center of Coachella Valley", address1: "41865 Boardwalk, Suite 219", address2: "Palm Desert, CA 92211", slug: "coachellavalley" },
+        { name: "Fresno State - Scottish Rite Speech And Language Clinic", address1: "1435 L Street", address2: "Fresno, CA 93721", slug: "fresno" },
+        { name: "Long Beach Scottish Rite Childhood Language Program", address1: "1250 Bellflower Blvd.", address2: "Long Beach, CA 90840", slug: "longbeach" },
+        { name: "Los Angeles Scottish Rite Childhood Language Program", address1: "5151 State University Dr", address2: "Los Angeles, CA 90032", slug: "losangeles" },
+        { name: "RiteCare Childhood Language Center of Northern California", addressBuilding: "Claudia Brundin Center", address1: "5 Hlow Lane", address2: "Blue Lake, CA 95525", slug: "northerncalifornia" },
+        { name: "East Bay Scottish Rite Childhood Language Program", address1: "1547 Lakeside Dr.", address2: "Oakland, CA 94612", slug: "oakland" },
+        { name: "RiteCare Childhood Language Center of Orange County", address1: "2001 E. 4th St. #202", address2: "Santa Ana, CA 92705", slug: "orangecounty" },
+        { name: "RiteCare Childhood Language Center of Pasadena", address1: "150 N. Madison Ave.", address2: "Pasadena, CA 91101", slug: "pasadena" },
+        { name: "RiteCare Childhood Language Center of Sacramento", address1: "6151 H Street", address2: "Sacramento, CA 95819", slug: "sacramento" },
+        { name: "San Bernardino Scottish Rite Childhood Language Program", address1: "473 E. Carnegie Dr. Ste. 200", address2: "San Bernardino, CA 92408", slug: "sanbernardino" },
+        { name: "RiteCare Childhood Language Center of San Diego", address1: "1561 Camino del Rio South", address2: "San Diego, CA 92108", slug: "sandiego" },
+        { name: "San Francisco State Scottish Rite Childhood Language Program", address1: "2850 19th Ave.", address2: "San Francisco, CA 94132", slug: "sanfrancisco" },
+        { name: "RiteCare Childhood Language Center of San Jose", address1: "2455 Masonic Dr.", address2: "San Jose, CA 95125", slug: "sanjose" },
+        { name: "RiteCare Childhood Language Center of Santa Barbara", address1: "16 E. Carrillo St", address2: "Santa Barbara, CA 93101", slug: "santabarbara" },
+        { name: "RiteCare Childhood Language Center of Santa Rosa", address1: "755 Baywood Dr Suite 217", address2: "Petaluma, CA 94954", slug: "santarosa" },
+        { name: "Stockton Scottish Rite Childhood Language Program", address1: "3301 N. Center St.", address2: "Stockton, CA 95204", slug: "stockton" },
+        { name: "RiteCare Childhood Language Center of Ventura", address1: "5021 Verdugo Way #105", address2: "Camarillo, CA 93012", slug: "ventura" }
+      ];
 
 const select = document.getElementById('center');
+const placeholder = document.createElement('option');
+placeholder.value = '';
+placeholder.textContent = '-- Select Center --';
+select.appendChild(placeholder);
 centers.forEach((c, i) => {
   const option = document.createElement('option');
   option.value = i;
@@ -98,26 +103,28 @@ centers.forEach((c, i) => {
         if (idx === '' || !name || !title || !email || !phone1) return;
 
         const c = centers[idx];
+        const addressBuildingLine = c.addressBuilding ? `${c.addressBuilding}<br>` : '';
 
-        const phoneLine1 = `<span style="color: #6e6e6e;">${phoneLabel1}:</span> <a href="tel:${phone1}" style="color: #6e6e6e; text-decoration: none;">${phone1}</a><br>`;
-        const phoneLine2 = phone2 ? `<span style="color: #6e6e6e;">${phoneLabel2}:</span> <a href="tel:${phone2}" style="color: #6e6e6e; text-decoration: none;">${phone2}</a><br>` : '';
+        const phoneLine1 = `<span style="color: #696058;">${phoneLabel1}:</span> <a href="tel:${phone1}" style="color: #696058; text-decoration: none;">${phone1}</a><br>`;
+        const phoneLine2 = phone2 ? `<span style="color: #696058;">${phoneLabel2}:</span> <a href="tel:${phone2}" style="color: #696058; text-decoration: none;">${phone2}</a><br>` : '';
 
         const signature = `
-<table cellpadding="0" cellspacing="0" style="font-family: 'Readex Pro', Arial, Helvetica, sans-serif; font-size: 12px; color: #6e6e6e; line-height: 1.0;">
+<table cellpadding="0" cellspacing="0" style="font-family: 'Readex Pro', Arial, Helvetica, sans-serif; font-size: 12px; color: #696058; line-height: 1.5;">
   <tr>
     <td style="vertical-align: top;">
-      <p style="margin: 0; font-size: 15px; font-weight: bold; color: #e43926;">${name}</p>
-      <p style="margin: 0; font-weight: bold; color: #6e6e6e;">${title}</p>
-      <p style="margin: 0; font-weight: bold; color: #6e6e6e;">${c.name}</p>
-      <p style="margin: 9px 0 0px 0; color: #6e6e6e;">
+      <p style="margin: 0 0 4px 0; font-size: 20px; font-weight: bold; color: #427690;">${name}</p>
+      <p style="margin: 0; font-weight: bold; color: #696058;">${title}</p>
+      <p style="margin: 0; font-weight: bold; color: #696058;">${c.name}</p>
+      <p style="margin: 9px 0 0px 0; color: #696058;">
+        ${addressBuildingLine}
         ${c.address1}<br>
         ${c.address2}
       </p>
       <p style="margin: 0">
         ${phoneLine1}
         ${phoneLine2}
-        <a href="mailto:${email}" style="color: #6e6e6e; text-decoration: none;">${email}</a><br>
-        <a href="https://casrf.org/${c.slug}" style="color: #6e6e6e; text-decoration: none;">casrf.org/${c.slug}</a>
+        <a href="mailto:${email}" style="color: #696058; text-decoration: none;">${email}</a><br>
+        <a href="https://casrf.org/${c.slug}" style="color: #696058; text-decoration: none;">casrf.org/${c.slug}</a>
       </p>
       <p style="margin-top: 16px;">
         <img src="https://raw.githubusercontent.com/casrfdev/ritecare-signature/refs/heads/main/RiteCare_Logo_Transparent_Clean.png" alt="RiteCare Logo" style="width: 120px; max-width: 120px; height: auto;">
