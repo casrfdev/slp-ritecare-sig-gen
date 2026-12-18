@@ -90,48 +90,76 @@ centers.forEach((c, i) => {
         el.addEventListener('input', generateSignature);
       });
 
+      // Horizontal signature layout. Inline styles only, so Outlook and Gmail keep them.
+      const SIG_SEP = '<span style="color:#c6bfb6;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>';
+      const SIG_LINK = 'color:#696058;text-decoration:none;';
+      const PHONE_ABBR = { Tel: 'T', Mobile: 'M', Fax: 'F', Direct: 'D' };
+
+      function esc(s) {
+        return String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+      }
+
+      function fmtPhone(number) {
+        const digits = number.replace(/\D/g, '');
+        return digits.length === 10
+          ? `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`
+          : number;
+      }
+
+      function phoneItem(label, number) {
+        const abbr = PHONE_ABBR[label] || label;
+        const shown = esc(fmtPhone(number));
+        const value = label === 'Fax'
+          ? shown
+          : `<a href="tel:${number.replace(/[^\d+]/g, '')}" style="${SIG_LINK}">${shown}</a>`;
+        return `${abbr}&nbsp;${value}`;
+      }
+
+      function buildSignature(s) {
+        const phones = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number)).join(SIG_SEP);
+        const address = s.addressParts.filter(Boolean).map(esc).join(', ');
+        return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;color:#696058;border-collapse:collapse;">
+  <tr>
+    <td style="vertical-align:middle;padding:0 16px 0 0;border-right:1px solid #c6bfb6;">
+      <img src="${s.logo}" alt="${s.logoAlt}" width="${s.logoWidth}" style="display:block;width:${s.logoWidth}px;height:auto;border:0;">
+    </td>
+    <td style="vertical-align:middle;padding:0 0 0 16px;">
+      <p style="margin:0 0 2px 0;font-size:20px;line-height:1.3;font-weight:700;color:#427690;">${esc(s.name)}</p>
+      <p style="margin:0;font-size:13px;line-height:1.5;font-weight:700;color:#696058;">${esc(s.title)}</p>
+      <p style="margin:0 0 8px 0;font-size:12px;line-height:1.5;color:#696058;">${esc(s.org)}</p>
+      <p style="margin:0;font-size:12px;line-height:1.6;color:#696058;">${address}<br>${phones}<br><a href="mailto:${esc(s.email)}" style="${SIG_LINK}">${esc(s.email)}</a>${SIG_SEP}<a href="${s.webHref}" style="${SIG_LINK}">${s.webText}</a></p>
+    </td>
+  </tr>
+</table>`;
+      }
+
       function generateSignature() {
         const idx = document.getElementById('center').value;
         const name = document.getElementById('fullname').value;
         const title = document.getElementById('title').value;
         const email = document.getElementById('email').value;
-        const phone1 = document.getElementById('phone1').value;
+        const phone1 = document.getElementById('phone1').value.trim();
         const phoneLabel1 = document.getElementById('phoneLabel1').value;
-        const phone2 = document.getElementById('phone2').value;
+        const phone2 = document.getElementById('phone2').value.trim();
         const phoneLabel2 = document.getElementById('phoneLabel2').value;
 
         if (idx === '' || !name || !title || !email || !phone1) return;
 
         const c = centers[idx];
-        const addressBuildingLine = c.addressBuilding ? `${c.addressBuilding}<br>` : '';
-
-        const phoneLine1 = `<span style="color: #696058;">${phoneLabel1}:</span> <a href="tel:${phone1}" style="color: #696058; text-decoration: none;">${phone1}</a><br>`;
-        const phoneLine2 = phone2 ? `<span style="color: #696058;">${phoneLabel2}:</span> <a href="tel:${phone2}" style="color: #696058; text-decoration: none;">${phone2}</a><br>` : '';
-
-        const signature = `
-<table cellpadding="0" cellspacing="0" style="font-family: 'Readex Pro', Arial, Helvetica, sans-serif; font-size: 12px; color: #696058; line-height: 1.5;">
-  <tr>
-    <td style="vertical-align: top;">
-      <p style="margin: 0 0 4px 0; font-size: 20px; font-weight: bold; color: #427690;">${name}</p>
-      <p style="margin: 0; font-weight: bold; color: #696058;">${title}</p>
-      <p style="margin: 0; font-weight: bold; color: #696058;">${c.name}</p>
-      <p style="margin: 9px 0 0px 0; color: #696058;">
-        ${addressBuildingLine}
-        ${c.address1}<br>
-        ${c.address2}
-      </p>
-      <p style="margin: 0">
-        ${phoneLine1}
-        ${phoneLine2}
-        <a href="mailto:${email}" style="color: #696058; text-decoration: none;">${email}</a><br>
-        <a href="https://casrf.org/${c.slug}" style="color: #696058; text-decoration: none;">casrf.org/${c.slug}</a>
-      </p>
-      <p style="margin-top: 16px;">
-        <img src="https://raw.githubusercontent.com/casrfdev/ritecare-signature/refs/heads/main/RiteCare_Logo_Transparent_Clean.png" alt="RiteCare Logo" style="width: 120px; max-width: 120px; height: auto;">
-      </p>
-    </td>
-  </tr>
-</table>`;
+        const signature = buildSignature({
+          logo: 'https://raw.githubusercontent.com/casrfdev/ritecare-signature/refs/heads/main/RiteCare_Logo_Cropped.png',
+          logoAlt: 'RiteCare Childhood Language Centers',
+          logoWidth: 104,
+          name: name.trim(), title: title.trim(), email: email.trim(),
+          org: c.name,
+          addressParts: [c.addressBuilding, c.address1, c.address2],
+          phones: [
+            { label: phoneLabel1, number: phone1 },
+            { label: phoneLabel2, number: phone2 }
+          ],
+          webHref: `https://casrf.org/${c.slug}`,
+          webText: `casrf.org/${c.slug}`
+        });
 
         document.getElementById('signatureOutput').innerHTML = signature;
       }
