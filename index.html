@@ -47,8 +47,16 @@
       <input id="phone2" type="tel">
     </label>
 
+<h3 style="margin:2em 0 0;">Desktop and web signature</h3>
+<p style="margin:4px 0 0;max-width:600px;">For Outlook on a computer or in a browser.</p>
 <div class="signature" id="signatureOutput" style="background-color: #ffffff !important;">
       Your signature will appear here.
+    </div>
+
+    <h3 style="margin:2em 0 0;">Mobile signature</h3>
+    <p style="margin:4px 0 0;max-width:600px;">For the Outlook app on a phone. The app does not keep side by side layouts, so this version stacks with the logo at the bottom.</p>
+    <div class="signature" id="mobileOutput" style="background-color:#ffffff;">
+      Your mobile signature will appear here.
     </div>
 
     <script>
@@ -150,6 +158,16 @@ centers.forEach((c, i) => {
         return `<tr><td style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:#696058;white-space:nowrap;${extra}">${noBreak(text)}</td></tr>`;
       }
 
+      // Stacked version for the Outlook phone app, which drops table layouts.
+      // Plain blocks only, logo last.
+      function buildMobileSignature(s, lines) {
+        const rows = lines.map(l => `<div style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${l[1]}px;color:#696058;${l[2]}">${noBreak(l[0])}</div>`).join('\n');
+        return `<div>
+${rows}
+<div style="padding:12px 0 0 0;"><img src="${s.logo}" alt="${s.logoAlt}" width="${s.logoWidth}" style="display:block;width:${s.logoWidth}px;height:auto;border:0;"></div>
+</div>`;
+      }
+
       function buildSignature(s) {
         // Two phone numbers per line, so three numbers take two lines.
         const phoneItems = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number));
@@ -168,6 +186,7 @@ centers.forEach((c, i) => {
         const textW = Math.ceil(Math.max(...lines.map(l => textWidth(l[0], l[1], l[3]))) * 1.08) + 12;
         const logoW = s.logoWidth + 17;
         const rows = lines.map(l => sigRow(l[0], l[1], l[2], l[3])).join('\n');
+        document.getElementById('mobileOutput').innerHTML = buildMobileSignature(s, lines);
         return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${logoW + textW + 16}" style="border-collapse:collapse;width:${logoW + textW + 16}px;">
   <tr>
     <td width="${logoW}" style="width:${logoW}px;vertical-align:middle;padding:0 16px 0 0;border-right:1px solid #c6bfb6;">
@@ -183,6 +202,7 @@ ${rows}
       }
 
       function generateSignature() {
+        document.getElementById('mobileOutput').innerHTML = 'Your mobile signature will appear here.';
         const idx = document.getElementById('center').value;
         const name = document.getElementById('fullname').value;
         const title = document.getElementById('title').value;
