@@ -204,22 +204,26 @@ ${rows}
       function generateSignature() {
         document.getElementById('mobileOutput').innerHTML = 'Your mobile signature will appear here.';
         const idx = document.getElementById('center').value;
-        const name = document.getElementById('fullname').value;
-        const title = document.getElementById('title').value;
-        const email = document.getElementById('email').value;
+        const name = document.getElementById('fullname').value.trim();
+        const title = document.getElementById('title').value.trim();
+        const email = document.getElementById('email').value.trim();
         const phone1 = document.getElementById('phone1').value.trim();
         const phoneLabel1 = document.getElementById('phoneLabel1').value;
         const phone2 = document.getElementById('phone2').value.trim();
         const phoneLabel2 = document.getElementById('phoneLabel2').value;
 
-        if (idx === '' || !name || !title || !email || !phone1) return;
+        // Clear the desktop preview too, so no one copies an outdated signature.
+        if (idx === '' || !name || !title || !email || !phone1) {
+          document.getElementById('signatureOutput').innerHTML = 'Please complete all required fields.';
+          return;
+        }
 
         const c = centers[idx];
         const signature = buildSignature({
           logo: 'https://static.wixstatic.com/media/6ab9c9_a4df6dbd0bee485684bd006f34063e49~mv2.png',
           logoAlt: 'RiteCare Childhood Language Centers',
           logoWidth: 112,
-          name: name.trim(), title: title.trim(), email: email.trim(),
+          name, title, email,
           org: c.name,
           addressParts: [c.addressBuilding, c.address1, c.address2],
           phones: [
