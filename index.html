@@ -36,7 +36,7 @@
         <option>Mobile</option>
         <option>Fax</option>
       </select><br>
-      <input id="phone1" type="tel">
+      <input id="phone1" type="tel" placeholder="(555) 555-5555">
     </label>
 
     <label class="form-field">Phone Number 2 (optional):
@@ -44,7 +44,7 @@
         <option>Mobile</option>
         <option>Fax</option>
       </select><br>
-      <input id="phone2" type="tel">
+      <input id="phone2" type="tel" placeholder="(555) 555-5555">
     </label>
 
 <h3 style="margin:2em 0 0;">Desktop and web signature</h3>
@@ -113,6 +113,13 @@ centers.forEach((c, i) => {
         return digits.length === 10
           ? `(${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6)}`
           : number;
+      }
+
+      // A phone number must have ten digits. It is always shown as (555) 555-5555.
+      function isPhone(number) {
+        let digits = number.replace(/\D/g, '');
+        if (digits.length === 11 && digits[0] === '1') digits = digits.slice(1);
+        return digits.length === 10;
       }
 
       function telHref(number) {
@@ -209,7 +216,7 @@ ${rows}
         const address = s.addressParts.filter(Boolean).map(esc).join(', ');
         const email = esc(s.email);
         const lines = [
-          [esc(s.name), 20, 'line-height:26px;font-weight:700;color:#427690;padding:0 0 2px 0;', 700],
+          [esc(s.name), 18, 'line-height:24px;font-weight:700;color:#427690;padding:0 0 2px 0;', 700],
           [esc(s.title), 13, 'line-height:20px;font-weight:700;', 700],
           [esc(s.org), 12, 'line-height:18px;padding:0 0 8px 0;', 400],
           [address, 12, 'line-height:19px;', 400],
@@ -251,6 +258,11 @@ ${rows}
         // Clear the desktop preview too, so no one copies an outdated signature.
         if (idx === '' || !name || !title || !email || !phone1) {
           document.getElementById('signatureOutput').innerHTML = 'Please complete all required fields.';
+          return;
+        }
+
+        if (![phone1, phone2].every(p => !p || isPhone(p))) {
+          document.getElementById('signatureOutput').innerHTML = 'Enter phone numbers as (555) 555-5555.';
           return;
         }
 
