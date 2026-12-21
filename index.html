@@ -208,6 +208,10 @@ ${rows}
         return { width, height: Math.round(width / ratio) };
       }
 
+      // Outlook desktop counts cell padding inside the cell width and shrinks the logo
+      // to fit, which squished it. Spacing and the divider are now cells of their own.
+      const SIG_GAP = '<td width="16" style="width:16px;padding:0;font-size:1px;line-height:1px;">&nbsp;</td>';
+
       function buildSignature(s) {
         // Two phone numbers per line, so three numbers take two lines.
         const phoneItems = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number));
@@ -223,7 +227,8 @@ ${rows}
           ...phoneLines.map(line => [line, 12, 'line-height:19px;', 400]),
           [`${sigLink(`mailto:${email}`, email)}${SIG_SEP}${sigLink(s.webHref, s.webText)}`, 12, 'line-height:19px;', 400]
         ].filter(Boolean);
-        const textW = Math.ceil(Math.max(...lines.map(l => textWidth(l[0], l[1], l[3]))) * 1.08) + 12;
+        // Extra room so a wider font rendering in Outlook can't squeeze the logo column.
+        const textW = Math.ceil(Math.max(...lines.map(l => textWidth(l[0], l[1], l[3]))) * 1.08) + 28;
         // The logo is as tall as the text block, so the two sides balance.
         const textH = lines.reduce((h, l) => h + rowHeight(l[2]), 0);
         const logo = logoSize(s.logo, textH, textW, s.logoWidth);
@@ -232,10 +237,13 @@ ${rows}
         document.getElementById('mobileOutput').innerHTML = buildMobileSignature(s, lines);
         return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${logoW + textW + 16}" style="border-collapse:collapse;width:${logoW + textW + 16}px;">
   <tr>
-    <td width="${logoW}" style="width:${logoW}px;vertical-align:middle;padding:0 16px 0 0;border-right:1px solid #c6bfb6;">
+    <td width="${logo.width}" style="width:${logo.width}px;vertical-align:middle;padding:0;">
       <img src="${s.logo}" alt="${s.logoAlt}" width="${logo.width}" height="${logo.height}" style="display:block;width:${logo.width}px;height:${logo.height}px;border:0;">
     </td>
-    <td width="${textW + 16}" style="width:${textW + 16}px;vertical-align:middle;padding:0 0 0 16px;">
+    ${SIG_GAP}
+    <td width="1" bgcolor="#c6bfb6" style="width:1px;background-color:#c6bfb6;padding:0;font-size:1px;line-height:1px;">&nbsp;</td>
+    ${SIG_GAP}
+    <td width="${textW}" style="width:${textW}px;vertical-align:middle;padding:0;">
       <table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${textW}" style="border-collapse:collapse;width:${textW}px;">
 ${rows}
       </table>
