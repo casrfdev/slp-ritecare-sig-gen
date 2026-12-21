@@ -170,6 +170,7 @@ centers.forEach((c, i) => {
       function buildMobileSignature(s, lines) {
         const rows = lines.map(l => `<div style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${l[1]}px;color:#696058;${l[2]}">${noBreak(l[0])}</div>`).join('\n');
         return `<div>
+<div style="font-size:1px;line-height:20px;">&nbsp;</div>
 ${rows}
 <div style="padding:12px 0 0 0;"><img src="${s.logo}" alt="${s.logoAlt}" width="${s.logoWidth}" style="display:block;width:${s.logoWidth}px;height:auto;border:0;"></div>
 </div>`;
@@ -212,6 +213,7 @@ ${rows}
       // to fit, which squished it. Spacing and the divider are now cells of their own.
       const SIG_GAP = '<td width="16" style="width:16px;padding:0;font-size:1px;line-height:1px;">&nbsp;</td>';
 
+      // Both versions start with a 20 pixel blank row, so the signature sits apart from the message above it.
       function buildSignature(s) {
         // Two phone numbers per line, so three numbers take two lines.
         const phoneItems = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number));
@@ -236,6 +238,7 @@ ${rows}
         const rows = lines.map(l => sigRow(l[0], l[1], l[2], l[3])).join('\n');
         document.getElementById('mobileOutput').innerHTML = buildMobileSignature(s, lines);
         return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${logoW + textW + 16}" style="border-collapse:collapse;width:${logoW + textW + 16}px;">
+  <tr><td colspan="5" height="20" style="height:20px;padding:0;font-size:1px;line-height:20px;">&nbsp;</td></tr>
   <tr>
     <td width="${logo.width}" style="width:${logo.width}px;vertical-align:middle;padding:0;">
       <img src="${s.logo}" alt="${s.logoAlt}" width="${logo.width}" height="${logo.height}" style="display:block;width:${logo.width}px;height:${logo.height}px;border:0;">
@@ -292,6 +295,54 @@ ${rows}
 
         document.getElementById('signatureOutput').innerHTML = signature;
       }
+
+      // Copy buttons above each preview. They select the preview and copy it, the same
+      // result as selecting it by hand, so the pasted signature keeps its formatting.
+      const copyStatuses = [];
+      function copySignature(id, status) {
+        const box = document.getElementById(id);
+        if (!box.querySelector('img')) {
+          status.textContent = 'Fill in the form first.';
+          return;
+        }
+        const done = 'Copied. Paste it into your Outlook signature settings.';
+        const failed = 'Copy did not work. Select the signature below and copy it.';
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        sel.removeAllRanges();
+        if (ok) { status.textContent = done; return; }
+        if (navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([box.innerHTML], { type: 'text/html' }),
+            'text/plain': new Blob([box.innerText], { type: 'text/plain' })
+          })]).then(() => { status.textContent = done; }, () => { status.textContent = failed; });
+        } else {
+          status.textContent = failed;
+        }
+      }
+      [['signatureOutput', 'Copy desktop signature'], ['mobileOutput', 'Copy mobile signature']].forEach(([id, label]) => {
+        const box = document.getElementById(id);
+        const wrap = document.createElement('div');
+        wrap.style.margin = '12px 0 0';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = label;
+        btn.style.cssText = "font-family:'Readex Pro',Arial,sans-serif;font-size:14px;font-weight:700;padding:8px 16px;background:#427690;color:#ffffff;border:0;border-radius:4px;cursor:pointer;";
+        const status = document.createElement('span');
+        status.setAttribute('role', 'status');
+        status.style.cssText = 'margin-left:12px;font-size:14px;color:#696058;';
+        btn.addEventListener('click', () => copySignature(id, status));
+        copyStatuses.push(status);
+        wrap.append(btn, status);
+        box.parentNode.insertBefore(wrap, box);
+      });
+      // Any edit after copying clears the message, so no one thinks an old copy is current.
+      ['input', 'change'].forEach(ev => document.addEventListener(ev, () => copyStatuses.forEach(s => { s.textContent = ''; })));
     </script>
   </body>
 </html>
