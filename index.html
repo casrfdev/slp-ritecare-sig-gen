@@ -168,6 +168,39 @@ ${rows}
 </div>`;
       }
 
+      // Widest the desktop signature may get. 600 pixels is the usual limit for email.
+      const SIG_MAX_WIDTH = 600;
+      // Logo width divided by height, used until the logo image has loaded.
+      const LOGO_RATIO = 1.416;
+      const logoImages = {};
+
+      // Height of one text row: its line height plus top and bottom padding.
+      function rowHeight(extra) {
+        const lh = /line-height:(\d+)px/.exec(extra);
+        const pad = /padding:(\d+)(?:px)? (\d+)(?:px)? (\d+)(?:px)?/.exec(extra);
+        return (lh ? +lh[1] : 0) + (pad ? +pad[1] + +pad[3] : 0);
+      }
+
+      // Reads the logo's real proportions once it loads, then redraws the signature.
+      function logoRatio(src) {
+        let img = logoImages[src];
+        if (!img) {
+          img = logoImages[src] = new Image();
+          img.onload = () => generateSignature();
+          img.src = src;
+        }
+        return img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : LOGO_RATIO;
+      }
+
+      // Logo height matches the text, the whole signature stays within 600 pixels,
+      // and the logo is never smaller than the earlier fixed width.
+      function logoSize(src, textH, textW, minWidth) {
+        const ratio = logoRatio(src);
+        const maxWidth = SIG_MAX_WIDTH - 17 - (textW + 16);
+        const width = Math.max(minWidth, Math.min(Math.round(textH * ratio), maxWidth));
+        return { width, height: Math.round(width / ratio) };
+      }
+
       function buildSignature(s) {
         // Two phone numbers per line, so three numbers take two lines.
         const phoneItems = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number));
@@ -184,13 +217,16 @@ ${rows}
           [`${sigLink(`mailto:${email}`, email)}${SIG_SEP}${sigLink(s.webHref, s.webText)}`, 12, 'line-height:19px;', 400]
         ].filter(Boolean);
         const textW = Math.ceil(Math.max(...lines.map(l => textWidth(l[0], l[1], l[3]))) * 1.08) + 12;
-        const logoW = s.logoWidth + 17;
+        // The logo is as tall as the text block, so the two sides balance.
+        const textH = lines.reduce((h, l) => h + rowHeight(l[2]), 0);
+        const logo = logoSize(s.logo, textH, textW, s.logoWidth);
+        const logoW = logo.width + 17;
         const rows = lines.map(l => sigRow(l[0], l[1], l[2], l[3])).join('\n');
         document.getElementById('mobileOutput').innerHTML = buildMobileSignature(s, lines);
         return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${logoW + textW + 16}" style="border-collapse:collapse;width:${logoW + textW + 16}px;">
   <tr>
     <td width="${logoW}" style="width:${logoW}px;vertical-align:middle;padding:0 16px 0 0;border-right:1px solid #c6bfb6;">
-      <img src="${s.logo}" alt="${s.logoAlt}" width="${s.logoWidth}" style="display:block;width:${s.logoWidth}px;height:auto;border:0;">
+      <img src="${s.logo}" alt="${s.logoAlt}" width="${logo.width}" height="${logo.height}" style="display:block;width:${logo.width}px;height:${logo.height}px;border:0;">
     </td>
     <td width="${textW + 16}" style="width:${textW + 16}px;vertical-align:middle;padding:0 0 0 16px;">
       <table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${textW}" style="border-collapse:collapse;width:${textW}px;">
