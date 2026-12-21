@@ -155,8 +155,12 @@ centers.forEach((c, i) => {
         return widest;
       }
 
+      // Outlook on the web drops a cell's text color and weight when a signature is pasted,
+      // so each line also carries its font, size, color and weight on a span inside the cell.
       function sigRow(text, size, extra, weight) {
-        return `<tr><td style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:#696058;white-space:nowrap;${extra}">${noBreak(text)}</td></tr>`;
+        const color = (/color:(#[0-9a-fA-F]{6})/.exec(extra) || [null, '#696058'])[1];
+        const span = `font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:${color};font-weight:${weight};`;
+        return `<tr><td style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:#696058;white-space:nowrap;${extra}"><span style="${span}">${noBreak(text)}</span></td></tr>`;
       }
 
       // Widest the desktop signature may get. 600 pixels is the usual limit for email.
