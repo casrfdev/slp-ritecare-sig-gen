@@ -36,7 +36,7 @@
         <option>Mobile</option>
         <option>Fax</option>
       </select><br>
-      <input id="phone1" type="tel">
+      <input id="phone1" type="tel" placeholder="(555) 555-5555">
     </label>
 
     <label class="form-field">Phone Number 2 (optional):
@@ -44,7 +44,7 @@
         <option>Mobile</option>
         <option>Fax</option>
       </select><br>
-      <input id="phone2" type="tel">
+      <input id="phone2" type="tel" placeholder="(555) 555-5555">
     </label>
 
 <h3 style="margin:2em 0 0;">Desktop and web signature</h3>
@@ -115,6 +115,13 @@ centers.forEach((c, i) => {
           : number;
       }
 
+      // A phone number must have ten digits. It is always shown as (555) 555-5555.
+      function isPhone(number) {
+        let digits = number.replace(/\D/g, '');
+        if (digits.length === 11 && digits[0] === '1') digits = digits.slice(1);
+        return digits.length === 10;
+      }
+
       function telHref(number) {
         let digits = number.replace(/\D/g, '');
         if (digits.length === 11 && digits[0] === '1') digits = digits.slice(1);
@@ -168,6 +175,39 @@ ${rows}
 </div>`;
       }
 
+      // Widest the desktop signature may get. 600 pixels is the usual limit for email.
+      const SIG_MAX_WIDTH = 600;
+      // Logo width divided by height, used until the logo image has loaded.
+      const LOGO_RATIO = 1.416;
+      const logoImages = {};
+
+      // Height of one text row: its line height plus top and bottom padding.
+      function rowHeight(extra) {
+        const lh = /line-height:(\d+)px/.exec(extra);
+        const pad = /padding:(\d+)(?:px)? (\d+)(?:px)? (\d+)(?:px)?/.exec(extra);
+        return (lh ? +lh[1] : 0) + (pad ? +pad[1] + +pad[3] : 0);
+      }
+
+      // Reads the logo's real proportions once it loads, then redraws the signature.
+      function logoRatio(src) {
+        let img = logoImages[src];
+        if (!img) {
+          img = logoImages[src] = new Image();
+          img.onload = () => generateSignature();
+          img.src = src;
+        }
+        return img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : LOGO_RATIO;
+      }
+
+      // Logo height matches the text, the whole signature stays within 600 pixels,
+      // and the logo is never smaller than the earlier fixed width.
+      function logoSize(src, textH, textW, minWidth) {
+        const ratio = logoRatio(src);
+        const maxWidth = SIG_MAX_WIDTH - 17 - (textW + 16);
+        const width = Math.max(minWidth, Math.min(Math.round(textH * ratio), maxWidth));
+        return { width, height: Math.round(width / ratio) };
+      }
+
       function buildSignature(s) {
         // Two phone numbers per line, so three numbers take two lines.
         const phoneItems = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number));
@@ -176,7 +216,7 @@ ${rows}
         const address = s.addressParts.filter(Boolean).map(esc).join(', ');
         const email = esc(s.email);
         const lines = [
-          [esc(s.name), 20, 'line-height:26px;font-weight:700;color:#427690;padding:0 0 2px 0;', 700],
+          [esc(s.name), 18, 'line-height:24px;font-weight:700;color:#427690;padding:0 0 2px 0;', 700],
           [esc(s.title), 13, 'line-height:20px;font-weight:700;', 700],
           [esc(s.org), 12, 'line-height:18px;padding:0 0 8px 0;', 400],
           [address, 12, 'line-height:19px;', 400],
@@ -184,13 +224,16 @@ ${rows}
           [`${sigLink(`mailto:${email}`, email)}${SIG_SEP}${sigLink(s.webHref, s.webText)}`, 12, 'line-height:19px;', 400]
         ].filter(Boolean);
         const textW = Math.ceil(Math.max(...lines.map(l => textWidth(l[0], l[1], l[3]))) * 1.08) + 12;
-        const logoW = s.logoWidth + 17;
+        // The logo is as tall as the text block, so the two sides balance.
+        const textH = lines.reduce((h, l) => h + rowHeight(l[2]), 0);
+        const logo = logoSize(s.logo, textH, textW, s.logoWidth);
+        const logoW = logo.width + 17;
         const rows = lines.map(l => sigRow(l[0], l[1], l[2], l[3])).join('\n');
         document.getElementById('mobileOutput').innerHTML = buildMobileSignature(s, lines);
         return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${logoW + textW + 16}" style="border-collapse:collapse;width:${logoW + textW + 16}px;">
   <tr>
     <td width="${logoW}" style="width:${logoW}px;vertical-align:middle;padding:0 16px 0 0;border-right:1px solid #c6bfb6;">
-      <img src="${s.logo}" alt="${s.logoAlt}" width="${s.logoWidth}" style="display:block;width:${s.logoWidth}px;height:auto;border:0;">
+      <img src="${s.logo}" alt="${s.logoAlt}" width="${logo.width}" height="${logo.height}" style="display:block;width:${logo.width}px;height:${logo.height}px;border:0;">
     </td>
     <td width="${textW + 16}" style="width:${textW + 16}px;vertical-align:middle;padding:0 0 0 16px;">
       <table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${textW}" style="border-collapse:collapse;width:${textW}px;">
@@ -204,22 +247,31 @@ ${rows}
       function generateSignature() {
         document.getElementById('mobileOutput').innerHTML = 'Your mobile signature will appear here.';
         const idx = document.getElementById('center').value;
-        const name = document.getElementById('fullname').value;
-        const title = document.getElementById('title').value;
-        const email = document.getElementById('email').value;
+        const name = document.getElementById('fullname').value.trim();
+        const title = document.getElementById('title').value.trim();
+        const email = document.getElementById('email').value.trim();
         const phone1 = document.getElementById('phone1').value.trim();
         const phoneLabel1 = document.getElementById('phoneLabel1').value;
         const phone2 = document.getElementById('phone2').value.trim();
         const phoneLabel2 = document.getElementById('phoneLabel2').value;
 
-        if (idx === '' || !name || !title || !email || !phone1) return;
+        // Clear the desktop preview too, so no one copies an outdated signature.
+        if (idx === '' || !name || !title || !email || !phone1) {
+          document.getElementById('signatureOutput').innerHTML = 'Please complete all required fields.';
+          return;
+        }
+
+        if (![phone1, phone2].every(p => !p || isPhone(p))) {
+          document.getElementById('signatureOutput').innerHTML = 'Enter phone numbers as (555) 555-5555.';
+          return;
+        }
 
         const c = centers[idx];
         const signature = buildSignature({
           logo: 'https://static.wixstatic.com/media/6ab9c9_a4df6dbd0bee485684bd006f34063e49~mv2.png',
           logoAlt: 'RiteCare Childhood Language Centers',
           logoWidth: 112,
-          name: name.trim(), title: title.trim(), email: email.trim(),
+          name, title, email,
           org: c.name,
           addressParts: [c.addressBuilding, c.address1, c.address2],
           phones: [
