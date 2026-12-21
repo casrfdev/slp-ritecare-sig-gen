@@ -47,16 +47,10 @@
       <input id="phone2" type="tel" placeholder="(555) 555-5555">
     </label>
 
-<h3 style="margin:2em 0 0;">Desktop and web signature</h3>
-<p style="margin:4px 0 0;max-width:600px;">For Outlook on a computer or in a browser.</p>
+<h3 style="margin:2em 0 0;">Your signature</h3>
+<p style="margin:4px 0 0;max-width:600px;">Works in Outlook on a computer, in a browser and in the Outlook phone app.</p>
 <div class="signature" id="signatureOutput" style="background-color: #ffffff !important;">
       Your signature will appear here.
-    </div>
-
-    <h3 style="margin:2em 0 0;">Mobile signature</h3>
-    <p style="margin:4px 0 0;max-width:600px;">For the Outlook app on a phone. The app does not keep side by side layouts, so this version stacks with the logo at the bottom.</p>
-    <div class="signature" id="mobileOutput" style="background-color:#ffffff;">
-      Your mobile signature will appear here.
     </div>
 
     <script>
@@ -165,17 +159,6 @@ centers.forEach((c, i) => {
         return `<tr><td style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${size}px;color:#696058;white-space:nowrap;${extra}">${noBreak(text)}</td></tr>`;
       }
 
-      // Stacked version for the Outlook phone app, which drops table layouts.
-      // Plain blocks only, logo last.
-      function buildMobileSignature(s, lines) {
-        const rows = lines.map(l => `<div style="font-family:'Readex Pro',Arial,Helvetica,sans-serif;font-size:${l[1]}px;color:#696058;${l[2]}">${noBreak(l[0])}</div>`).join('\n');
-        return `<div>
-<div style="font-size:1px;line-height:20px;">&nbsp;</div>
-${rows}
-<div style="padding:12px 0 0 0;"><img src="${s.logo}" alt="${s.logoAlt}" width="${s.logoWidth}" style="display:block;width:${s.logoWidth}px;height:auto;border:0;"></div>
-</div>`;
-      }
-
       // Widest the desktop signature may get. 600 pixels is the usual limit for email.
       const SIG_MAX_WIDTH = 600;
       // Logo width divided by height, used until the logo image has loaded.
@@ -213,7 +196,7 @@ ${rows}
       // to fit, which squished it. Spacing and the divider are now cells of their own.
       const SIG_GAP = '<td width="16" style="width:16px;padding:0;font-size:1px;line-height:1px;">&nbsp;</td>';
 
-      // Both versions start with a 20 pixel blank row, so the signature sits apart from the message above it.
+      // The signature starts with a 20 pixel blank row, so it sits apart from the message above it.
       function buildSignature(s) {
         // Two phone numbers per line, so three numbers take two lines.
         const phoneItems = s.phones.filter(p => p.number).map(p => phoneItem(p.label, p.number));
@@ -236,7 +219,6 @@ ${rows}
         const logo = logoSize(s.logo, textH, textW, s.logoWidth);
         const logoW = logo.width + 17;
         const rows = lines.map(l => sigRow(l[0], l[1], l[2], l[3])).join('\n');
-        document.getElementById('mobileOutput').innerHTML = buildMobileSignature(s, lines);
         return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" width="${logoW + textW + 16}" style="border-collapse:collapse;width:${logoW + textW + 16}px;">
   <tr><td colspan="5" height="20" style="height:20px;padding:0;font-size:1px;line-height:20px;">&nbsp;</td></tr>
   <tr>
@@ -256,7 +238,6 @@ ${rows}
       }
 
       function generateSignature() {
-        document.getElementById('mobileOutput').innerHTML = 'Your mobile signature will appear here.';
         const idx = document.getElementById('center').value;
         const name = document.getElementById('fullname').value.trim();
         const title = document.getElementById('title').value.trim();
@@ -325,7 +306,7 @@ ${rows}
           status.textContent = failed;
         }
       }
-      [['signatureOutput', 'Copy desktop signature'], ['mobileOutput', 'Copy mobile signature']].forEach(([id, label]) => {
+      [['signatureOutput', 'Copy signature']].forEach(([id, label]) => {
         const box = document.getElementById(id);
         const wrap = document.createElement('div');
         wrap.style.margin = '12px 0 0';
